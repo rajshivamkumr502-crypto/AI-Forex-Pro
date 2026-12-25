@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#07111f">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 64 64%22><rect width=%2264%22 height=%2264%22 rx=%2216%22 fill=%22%235d8cff%22/><text x=%2232%22 y=%2244%22 text-anchor=%22middle%22 font-size=%2238%22 fill=%22white%22 font-family=%22Arial%22>A</text></svg>">
+  <title>AI Forex Pro</title>
+  <style>
+    :root {
+      --bg: #07111f;
+      --panel: #0d1a2b;
+      --panel-2: #111f32;
+      --line: rgba(150, 183, 220, .13);
+      --text: #edf4ff;
+      --muted: #91a1b7;
+      --green: #35d399;
+      --red: #f06464;
+      --blue: #5d8cff;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      color: var(--text);
+      background:
+        radial-gradient(circle at 82% 12%, rgba(93, 140, 255, .10), transparent 24rem),
+        var(--bg);
+      font-family: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    .shell { min-height: 100vh; display: grid; grid-template-columns: 230px 1fr; }
+
+    aside {
+      border-right: 1px solid var(--line);
+      padding: 28px 20px;
+      background: rgba(7, 17, 31, .72);
+    }
+
+    .brand { display: flex; align-items: center; gap: 11px; font-weight: 800; letter-spacing: -.3px; }
+    .brand-mark {
+      width: 38px; height: 38px; border-radius: 11px;
+      display: grid; place-items: center;
+      background: linear-gradient(135deg, #7ba4ff, #3f70df);
+      box-shadow: 0 10px 30px rgba(93, 140, 255, .20);
+    }
+
+    nav { display: grid; gap: 7px; margin-top: 42px; }
+    nav button {
+      width: 100%; border: 0; border-radius: 10px; padding: 12px 13px;
+      color: var(--muted); background: transparent; text-align: left;
+      cursor: pointer; font: inherit; transition: .18s ease;
+    }
+    nav button:hover, nav button.active { color: var(--text); background: var(--panel-2); }
+    nav button.active { box-shadow: inset 3px 0 0 var(--blue); }
+
+    main { padding: 26px 34px 34px; overflow: hidden; }
+
+    .topbar { display: flex; align-items: center; justify-content: space-between; margin-bottom: 28px; }
+    .topbar h1 { margin: 0; font-size: 26px; letter-spacing: -.8px; }
+    .topbar p { margin: 5px 0 0; color: var(--muted); font-size: 13px; }
+
+    .status { display: flex; align-items: center; gap: 12px; }
+    .mode {
+      border: 1px solid var(--line); background: var(--panel); border-radius: 10px;
+      padding: 4px; display: flex;
+    }
+    .mode button {
+      border: 0; border-radius: 7px; padding: 8px 12px; color: var(--muted);
+      background: transparent; cursor: pointer; font: inherit; font-size: 12px;
+    }
+    .mode button.active { color: var(--text); background: var(--blue); }
+
+    .avatar {
+      width: 38px; height: 38px; border-radius: 50%;
+      background: linear-gradient(135deg, #ffc26f, #e06d8d);
+      display: grid; place-items: center; color: #1b2230; font-weight: 800;
+    }
+
+    .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
+    .card {
+      border: 1px solid var(--line); border-radius: 14px;
+      background: linear-gradient(145deg, rgba(17,31,50,.96), rgba(12,24,40,.96));
+    }
+    .stat { padding: 18px; }
+    .stat-label { color: var(--muted); font-size: 12px; }
+    .stat-value { margin-top: 9px; font-size: 24px; font-weight: 750; letter-spacing: -.6px; }
+    .positive { color: var(--green); }
+    .negative { color: var(--red); }
+    .delta { float: right; font-size: 11px; margin-top: 8px; }
+
+    .grid { display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(260px, .7fr); gap: 14px; margin-top: 14px; }
+    .chart-card, .watchlist, .positions { padding: 18px; }
+    .card-head { display: flex; align-items: center; justify-content: space-between; }
+    .card-head h2 { margin: 0; font-size: 14px; }
+    .pair { display: flex; align-items: baseline; gap: 10px; margin-top: 12px; }
+    .pair strong { font-size: 22px; }
+    .pair span { font-size: 12px; }
+
+    .chart {
+      height: 260px; margin-top: 10px; position: relative; overflow: hidden;
+      background:
+        repeating-linear-gradient(to bottom, transparent 0, transparent 51px, rgba(150,183,220,.06) 52px),
+        repeating-linear-gradient(to right, transparent 0, transparent 77px, rgba(150,183,220,.05) 78px);
+    }
+    .chart svg { width: 100%; height: 100%; }
+    .chart-line { fill: none; stroke: var(--green); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+    .chart-fill { fill: url(#chartGradient); }
+
+    .watchlist { min-height: 100%; }
+    .market-row {
+      display: grid; grid-template-columns: 1fr auto; align-items: center;
+      min-height: 60px; border-bottom: 1px solid var(--line); cursor: pointer;
+    }
+    .market-row:last-child { border-bottom: 0; }
+    .market-name { font-size: 13px; font-weight: 700; }
+    .market-name span { display: block; color: var(--muted); font-size: 10px; margin-top: 4px; }
+    .market-price { text-align: right; font-size: 12px; }
+    .market-price span { display: block; margin-top: 5px; font-size: 10px; }
+
+    .positions { grid-column: 1 / -1; }
+    table { width: 100%; border-collapse: collapse; margin-top: 12px; font-size: 12px; }
+    th { color: var(--muted); font-weight: 500; text-align: left; padding: 9px 8px; }
+    td { border-top: 1px solid var(--line); padding: 13px 8px; }
+    .badge { border-radius: 6px; background: rgba(53,211,153,.12); color: var(--green); padding: 5px 7px; }
+
+    .disclaimer {
+      margin-top: 14px; color: #7f90a7; font-size: 11px; text-align: center;
+    }
+
+    @media (max-width: 980px) {
+      .shell { grid-template-columns: 78px 1fr; }
+      aside { padding: 24px 12px; }
+      .brand span, nav button span { display: none; }
+      nav button { text-align: center; font-size: 18px; }
+      .stats { grid-template-columns: repeat(2, 1fr); }
+      .grid { grid-template-columns: 1fr; }
+      .positions { grid-column: auto; }
+    }
+
+    @media (max-width: 640px) {
+      .shell { display: block; }
+      aside { position: fixed; z-index: 10; bottom: 0; width: 100%; height: 64px; padding: 8px 12px; border-right: 0; border-top: 1px solid var(--line); }
+      .brand { display: none; }
+      nav { margin: 0; display: grid; grid-template-columns: repeat(4, 1fr); }
+      nav button { padding: 12px 4px; }
+      main { padding: 18px 14px 82px; }
+      .topbar h1 { font-size: 21px; }
+      .topbar p, .avatar { display: none; }
+      .stats { grid-template-columns: 1fr 1fr; gap: 8px; }
+      .stat { padding: 14px; }
+      .stat-value { font-size: 19px; }
+      .chart { height: 220px; }
+      th:nth-child(3), td:nth-child(3), th:nth-child(4), td:nth-child(4) { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <aside>
+      <div class="brand">
+        <div class="brand-mark">A</div>
+        <span>AI Forex Pro</span>
+      </div>
+      <nav aria-label="Primary navigation">
+        <button class="active" type="button" title="Overview"><span>⌂ &nbsp; Overview</span></button>
+        <button type="button" title="Markets"><span>◫ &nbsp; Markets</span></button>
+        <button type="button" title="Assistant"><span>✦ &nbsp; AI Assistant</span></button>
+        <button type="button" title="Account"><span>◎ &nbsp; Account</span></button>
+      </nav>
+    </aside>
+
+    <main>
+      <header class="topbar">
+        <div>
+          <h1>Trading Overview</h1>
+          <p>Monday, 25 December · Demo workspace</p>
+        </div>
+        <div class="status">
+          <div class="mode" aria-label="Trading mode">
+            <button type="button" class="active">Demo</button>
+            <button type="button">Real</button>
+          </div>
+          <div class="avatar">JD</div>
+        </div>
+      </header>
+
+      <section class="stats" aria-label="Account summary">
+        <article class="card stat">
+          <div class="stat-label">Account balance</div>
+          <div class="stat-value">$24,680.50</div>
+        </article>
+        <article class="card stat">
+          <div class="stat-label">Today's P&amp;L</div>
+          <div class="stat-value positive">+$386.20 <span class="delta positive">+1.58%</span></div>
+        </article>
+        <article class="card stat">
+          <div class="stat-label">Open positions</div>
+          <div class="stat-value">4</div>
+        </article>
+        <article class="card stat">
+          <div class="stat-label">Margin level</div>
+          <div class="stat-value">842% <span class="delta positive">Healthy</span></div>
+        </article>
+      </section>
+
+      <section class="grid">
+        <article class="card chart-card">
+          <div class="card-head">
+            <h2>Market performance</h2>
+            <span class="stat-label">Last 24 hours</span>
+          </div>
+          <div class="pair"><strong>EUR / USD</strong><span class="positive">+0.42%</span></div>
+          <div class="chart" aria-label="EUR USD 24 hour chart">
+            <svg viewBox="0 0 700 260" preserveAspectRatio="none" role="img">
+              <defs>
+                <linearGradient id="chartGradient" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#35d399" stop-opacity=".25"/>
+                  <stop offset="100%" stop-color="#35d399" stop-opacity="0"/>
+                </linearGradient>
+              </defs>
+              <path class="chart-fill" d="M0 205 C45 198 55 168 95 180 S150 155 190 164 S240 120 280 132 S330 105 370 118 S425 72 465 92 S520 55 560 70 S625 44 700 28 L700 260 L0 260 Z"/>
+              <path class="chart-line" d="M0 205 C45 198 55 168 95 180 S150 155 190 164 S240 120 280 132 S330 105 370 118 S425 72 465 92 S520 55 560 70 S625 44 700 28"/>
+            </svg>
+          </div>
+        </article>
+
+        <article class="card watchlist">
+          <div class="card-head"><h2>Watchlist</h2><span class="stat-label">Live</span></div>
+          <div class="market-row">
+            <div class="market-name">EUR / USD<span>Euro</span></div>
+            <div class="market-price">1.08424<span class="positive">+0.42%</span></div>
+          </div>
+          <div class="market-row">
+            <div class="market-name">GBP / USD<span>Pound</span></div>
+            <div class="market-price">1.27108<span class="negative">-0.18%</span></div>
+          </div>
+          <div class="market-row">
+            <div class="market-name">USD / JPY<span>Yen</span></div>
+            <div class="market-price">151.462<span class="positive">+0.27%</span></div>
+          </div>
+          <div class="market-row">
+            <div class="market-name">AUD / USD<span>Australian Dollar</span></div>
+            <div class="market-price">0.65241<span class="negative">-0.09%</span></div>
+          </div>
+        </article>
+
+        <article class="card positions">
+          <div class="card-head"><h2>Open positions</h2><span class="stat-label">View all</span></div>
+          <table>
+            <thead>
+              <tr><th>Symbol</th><th>Side</th><th>Volume</th><th>Open price</th><th>P&amp;L</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>EUR / USD</td><td><span class="badge">Buy</span></td><td>0.50</td><td>1.08120</td><td class="positive">+$152.00</td></tr>
+              <tr><td>GBP / USD</td><td><span class="badge" style="color:#f06464;background:rgba(240,100,100,.12)">Sell</span></td><td>0.25</td><td>1.27310</td><td class="negative">-$12.80</td></tr>
+            </tbody>
+          </table>
+        </article>
+      </section>
+
+      <div class="disclaimer">Demo dashboard only — no real-money trading, deposits or withdrawals are enabled.</div>
+    </main>
+  </div>
+
+  <script>
+    document.querySelectorAll(".mode button").forEach((button) => {
+      button.addEventListener("click", () => {
+        document.querySelectorAll(".mode button").forEach((item) => item.classList.remove("active"));
+        button.classList.add("active");
+      });
+    });
+
+    document.querySelectorAll("nav button").forEach((button) => {
+      button.addEventListener("click", () => {
+        document.querySelectorAll("nav button").forEach((item) => item.classList.remove("active"));
+        button.classList.add("active");
+      });
+    });
+  </script>
+</body>
+</html>
